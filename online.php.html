@@ -1,0 +1,13 @@
+<?php
+$conn = new mysqli("localhost","user","senha","l2jdb");
+
+$result = $conn->query("
+SELECT COUNT(*) online
+FROM characters
+WHERE online = 1
+");
+
+$row = $result->fetch_assoc();
+
+echo $row['online'];
+?>

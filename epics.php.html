@@ -1,0 +1,49 @@
+<?php
+
+$conn = new mysqli("localhost","root","senha","l2jserver");
+
+$epics = [
+    6656 => "Baium Ring",
+    6654 => "Zaken Earring",
+    6658 => "Antharas Earring",
+    6659 => "Valakas Necklace",
+    8191 => "Frintezza Necklace"
+];
+
+foreach($epics as $itemId => $itemName)
+{
+    $stmt = $conn->prepare("
+        SELECT c.char_name, cl.clan_name
+        FROM items i
+        JOIN characters c ON c.obj_Id = i.owner_id
+        LEFT JOIN clan_data cl ON cl.clan_id = c.clanid
+        WHERE i.item_id = ?
+        LIMIT 1
+    ");
+
+    $stmt->bind_param("i", $itemId);
+    $stmt->execute();
+
+    $result = $stmt->get_result();
+
+    if($row = $result->fetch_assoc())
+    {
+        $owner = $row['char_name'];
+        $clan  = $row['clan_name'] ?: 'Sem Clan';
+    }
+    else
+    {
+        $owner = 'Sem dono';
+        $clan  = '-';
+    }
+
+    echo "
+    <div class='glass p-6 rounded-2xl text-center'>
+        <h3 class='text-yellow-500 font-bold'>$itemName</h3>
+        <p class='mt-2'>$owner</p>
+        <p class='text-sm text-gray-400'>$clan</p>
+    </div>";
+}
+
+$conn->close();
+?>

@@ -1,0 +1,22 @@
+<?php
+
+require_once 'conexao.php';
+
+$sql = "
+SELECT char_name, pvpkills
+FROM characters
+ORDER BY pvpkills DESC
+LIMIT 10
+";
+
+$result = $conn->query($sql);
+
+while ($row = $result->fetch_assoc()) {
+    echo "
+    <div class='flex justify-between border-b border-white/10 py-2'>
+        <span>{$row['char_name']}</span>
+        <span>{$row['pvpkills']} Kills</span>
+    </div>";
+}
+
+$conn->close();
